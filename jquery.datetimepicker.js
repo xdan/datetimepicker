@@ -1114,12 +1114,18 @@ var datetimepickerFactory = function ($) {
 							_xdsoft_datetime.currentTime = _xdsoft_datetime.now();
 						}
 
-						var year = _xdsoft_datetime.currentTime.getFullYear();
-						if (_xdsoft_datetime && _xdsoft_datetime.currentTime) {
-							_xdsoft_datetime.currentTime[$(this).parent().parent().hasClass('xdsoft_monthselect') ? 'setMonth' : 'setFullYear']($(this).data('value'));
-						}
+						var currentTime = _xdsoft_datetime.currentTime,
+							year = currentTime.getFullYear(),
+							select = $(this).parent().parent(),
+							isMonth = select.hasClass('xdsoft_monthselect'),
+							value = $(this).data('value'),
+							targetYear = isMonth ? year : value,
+							targetMonth = isMonth ? value : currentTime.getMonth(),
+							lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
 
-						$(this).parent().parent().hide();
+						// Set all three fields together so the old day cannot overflow into the next month.
+						currentTime.setFullYear(targetYear, targetMonth, Math.min(currentTime.getDate(), lastDay));
+						select.hide();
 
 						datetimepicker.trigger('xchange.xdsoft');
 						if (options.onChangeMonth && typeof options.onChangeMonth === 'function') {
